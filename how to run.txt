@@ -1,0 +1,82 @@
+========================================================================
+             SATHISH MEDIA HOUSE - HOW TO RUN GUIDE
+========================================================================
+
+This guide explains how to start and operate the Sathish Media House 
+(Cinematic Media Production House) platform. The project is split into 
+three main services:
+  1. Frontend (React 19 + Tailwind v4 + Vite + Node/Express Port 3000)
+  2. Backend (Python Flask API + Gunicorn Port 5000)
+  3. Database (PostgreSQL Relational Storage Port 5432)
+
+You can choose to run the application using either DOCKER COMPOSE (highly 
+recommended for full-stack integration) or standard LOCAL MANIFESTS.
+
+------------------------------------------------------------------------
+OPTION A: RUNNING WITH DOCKER COMPOSE (RECOMMENDED)
+------------------------------------------------------------------------
+This builds all services, wires up database networking, and deploys everything 
+in isolated containers with a single command.
+
+PREREQUISITES:
+- Docker Desktop installed and running.
+
+STEPS:
+1. Open Docker Desktop on your host computer.
+2. Open a terminal/command prompt in this project folder.
+3. (Optional) Set your Gemini API key in your terminal or env:
+   Windows PowerShell:
+     $env:GEMINI_API_KEY="your-gemini-api-key-here"
+   Windows CMD:
+     set GEMINI_API_KEY="your-gemini-api-key-here"
+4. Build and boot the stack:
+   docker compose build
+   docker compose up -d
+
+5. Check that all containers are healthy:
+   docker compose ps
+
+6. Open your browser and direct it to:
+   👉 http://localhost:3000
+
+------------------------------------------------------------------------
+OPTION B: RUNNING LOCALLY (WITHOUT DOCKER)
+------------------------------------------------------------------------
+If you prefer not to use Docker, you can run the primary application 
+server locally. It will load all front-end interfaces, handle Vite compilation, 
+and fallback to high-fidelity mocks for AI treatments if the Gemini API key 
+is not present.
+
+PREREQUISITES:
+- Node.js (version 18 or 20 recommended).
+
+STEPS:
+1. Open a terminal in this project folder.
+2. Install the necessary packages:
+   npm install
+3. (Optional) If you have a Gemini API key, create a file named '.env.local' 
+   in the root directory and add:
+   GEMINI_API_KEY="your-key-here"
+4. Start the application:
+   npm run dev
+5. Open your browser and navigate to:
+   👉 http://localhost:3000
+
+------------------------------------------------------------------------
+SERVICE ACCESS DIRECTORY & PORTS:
+------------------------------------------------------------------------
+- Front-end Portal:        http://localhost:3000
+- Flask Backend Service:   http://localhost:5000 (when using Option A)
+- PostgreSQL Database:     localhost:5432 (when using Option A)
+
+------------------------------------------------------------------------
+INTERACTIVE FEATURES TO EXPLORE:
+------------------------------------------------------------------------
+1. AI Film Planner: Submit any concept description in the "AI Creative 
+   Treatment Planner" section to instantly compile custom visual 
+   treatments, color motif codes, and audio grids.
+2. Gear Cart Sync: Click "Reserve All on Slate" on your AI generated board 
+   to automatically pack all recommended camera lenses into your cart.
+3. System Inspector: Click the database database-hub icon in the header 
+   navigation to check the backing SQLAlchemy models and PostgreSQL scripts.
+========================================================================
