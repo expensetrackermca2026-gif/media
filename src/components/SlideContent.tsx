@@ -37,21 +37,21 @@ export default function SlideContent({
 
   // Blur reveal and fade up transitions
   const itemVariants = {
-    hidden: { 
-      opacity: 0, 
-      y: 30, 
-      filter: 'blur(10px)' 
+    hidden: {
+      opacity: 0,
+      y: 30,
+      filter: 'blur(10px)'
     },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
+    visible: {
+      opacity: 1,
+      y: 0,
       filter: 'blur(0px)',
-      transition: { 
-        type: 'spring',
+      transition: {
+        type: 'spring' as const,
         stiffness: 100,
         damping: 20,
-        duration: 0.8 
-      } 
+        duration: 0.8
+      }
     },
   };
 

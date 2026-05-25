@@ -433,8 +433,8 @@ export default function Header({
 
       {/* Slide-out Mobile Header Tray */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-bg-primary/98 flex flex-col justify-center px-8 border-b border-border-primary lg:hidden theme-transition">
-          <div className="space-y-6 flex flex-col items-start mt-12 w-full">
+        <div className="fixed inset-0 z-40 bg-bg-primary/98 flex flex-col px-8 border-b border-border-primary lg:hidden theme-transition overflow-y-auto">
+          <div className="space-y-6 flex flex-col items-start mt-20 mb-8 w-full">
             {navItems.map((item) => (
               <div key={item.target} className="w-full text-left">
                 {item.hasDropdown ? (

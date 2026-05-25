@@ -160,3 +160,37 @@
   color: #000000 !important;
 }
 
+/* ─── Admin Panel Styles ─────────────────────────────────────────── */
+
+@keyframes slideIn {
+  from { transform: translateX(100px); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Admin scrollbar */
+.admin-root ::-webkit-scrollbar { width: 4px; height: 4px; }
+.admin-root ::-webkit-scrollbar-track { background: transparent; }
+.admin-root ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+.admin-root ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+
+/* Admin table row hover */
+.admin-table tr:last-child td { border-bottom: none !important; }
+
+/* Glass card utility */
+.admin-glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Light theme admin overrides */
+[data-theme="light"] .admin-bg { background: #f8fafc !important; }
+[data-theme="light"] .admin-card { background: rgba(255,255,255,0.9) !important; border-color: rgba(0,0,0,0.06) !important; }
+[data-theme="light"] .admin-sidebar { background: rgba(255,255,255,0.95) !important; border-color: rgba(0,0,0,0.06) !important; }
+[data-theme="light"] .admin-topbar { background: rgba(255,255,255,0.95) !important; border-color: rgba(0,0,0,0.06) !important; }
+

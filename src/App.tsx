@@ -21,8 +21,12 @@ import Footer from './components/Footer';
 
 import { Product, CartItem } from './types';
 import { Database, Server, Terminal, X, Copy, Check } from 'lucide-react';
+import { useStore } from './hooks/useStore';
 
 export default function App() {
+  // Live store from server — admin changes propagate here in real-time via Socket.io
+  const { products: adminProducts, connected: liveConnected } = useStore();
+
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('theme');
     if (saved === 'dark' || saved === 'light') return saved;
@@ -249,8 +253,12 @@ CREATE TABLE orders (
             }
           }} />
 
-          {/* Brand Wearables & Trinkets Store Section (Image 4) */}
-          <Products onAddToCart={handleAddToCart} />
+          {/* Brand Wearables & Trinkets Store Section — admin-managed live catalog */}
+          <Products
+            onAddToCart={handleAddToCart}
+            adminProducts={adminProducts}
+            liveConnected={liveConnected}
+          />
 
           {/* Customized Artisanal Arts & Stationery Section */}
           <ArtsStationery onViewChange={handleNavigateView} onAddToCart={handleAddToCart} />

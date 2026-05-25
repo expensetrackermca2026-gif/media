@@ -1,82 +1,218 @@
 ========================================================================
-             SATHISH MEDIA HOUSE - HOW TO RUN GUIDE
+        SATHISH MEDIA HOUSE - HOW TO RUN GUIDE (v3.0)
 ========================================================================
 
-This guide explains how to start and operate the Sathish Media House 
-(Cinematic Media Production House) platform. The project is split into 
-three main services:
-  1. Frontend (React 19 + Tailwind v4 + Vite + Node/Express Port 3000)
-  2. Backend (Python Flask API + Gunicorn Port 5000)
-  3. Database (PostgreSQL Relational Storage Port 5432)
+PROJECT OVERVIEW
+------------------------------------------------------------------------
+Sathish Media Production House is a full-stack, enterprise-level
+cinematic e-commerce platform with:
 
-You can choose to run the application using either DOCKER COMPOSE (highly 
-recommended for full-stack integration) or standard LOCAL MANIFESTS.
+  - User-facing website  : React 19 + Tailwind CSS v4 + Framer Motion
+  - Admin panel          : Full CRUD dashboard at /admin
+  - Backend server       : Node.js + Express on port 3000
+  - Real-time sync       : Socket.io (admin <-> user, live data)
+  - AI Treatment Planner : Google Gemini API integration
+  - Data persistence     : JSON file store (data/store.json)
+
+Both the admin panel and user panel are served from the SAME server
+on port 3000 and are connected in real-time via Socket.io. Any change
+made in the admin panel (products, prices, availability) is instantly
+reflected on the user-facing site without a page refresh.
 
 ------------------------------------------------------------------------
-OPTION A: RUNNING WITH DOCKER COMPOSE (RECOMMENDED)
+QUICK START (LOCAL - RECOMMENDED)
 ------------------------------------------------------------------------
-This builds all services, wires up database networking, and deploys everything 
-in isolated containers with a single command.
 
 PREREQUISITES:
-- Docker Desktop installed and running.
+  - Node.js v18 or v20+  (https://nodejs.org)
+  - npm v9+
 
 STEPS:
-1. Open Docker Desktop on your host computer.
-2. Open a terminal/command prompt in this project folder.
-3. (Optional) Set your Gemini API key in your terminal or env:
-   Windows PowerShell:
-     $env:GEMINI_API_KEY="your-gemini-api-key-here"
-   Windows CMD:
-     set GEMINI_API_KEY="your-gemini-api-key-here"
-4. Build and boot the stack:
-   docker compose build
-   docker compose up -d
 
-5. Check that all containers are healthy:
-   docker compose ps
-
-6. Open your browser and direct it to:
-   👉 http://localhost:3000
-
-------------------------------------------------------------------------
-OPTION B: RUNNING LOCALLY (WITHOUT DOCKER)
-------------------------------------------------------------------------
-If you prefer not to use Docker, you can run the primary application 
-server locally. It will load all front-end interfaces, handle Vite compilation, 
-and fallback to high-fidelity mocks for AI treatments if the Gemini API key 
-is not present.
-
-PREREQUISITES:
-- Node.js (version 18 or 20 recommended).
-
-STEPS:
 1. Open a terminal in this project folder.
-2. Install the necessary packages:
-   npm install
-3. (Optional) If you have a Gemini API key, create a file named '.env.local' 
-   in the root directory and add:
-   GEMINI_API_KEY="your-key-here"
-4. Start the application:
-   npm run dev
-5. Open your browser and navigate to:
-   👉 http://localhost:3000
+
+2. Install all dependencies (only needed once):
+      npm install
+
+3. (Optional) Add a Gemini API key for the AI Treatment Planner.
+   Create a file named '.env' in the root folder with:
+      GEMINI_API_KEY=your-gemini-api-key-here
+
+   Without a key, the AI planner returns a high-quality mock response.
+
+4. Start the development server:
+      npm run dev
+
+5. Open your browser:
+
+   User Portal  -->  http://localhost:3000/
+   Admin Panel  -->  http://localhost:3000/admin
 
 ------------------------------------------------------------------------
-SERVICE ACCESS DIRECTORY & PORTS:
+ADMIN PANEL LOGIN
 ------------------------------------------------------------------------
-- Front-end Portal:        http://localhost:3000
-- Flask Backend Service:   http://localhost:5000 (when using Option A)
-- PostgreSQL Database:     localhost:5432 (when using Option A)
+
+URL      :  http://localhost:3000/admin
+Email    :  admin@sathishmedia.com
+Password :  Admin@2024
 
 ------------------------------------------------------------------------
-INTERACTIVE FEATURES TO EXPLORE:
+REAL-TIME ARCHITECTURE
 ------------------------------------------------------------------------
-1. AI Film Planner: Submit any concept description in the "AI Creative 
-   Treatment Planner" section to instantly compile custom visual 
-   treatments, color motif codes, and audio grids.
-2. Gear Cart Sync: Click "Reserve All on Slate" on your AI generated board 
-   to automatically pack all recommended camera lenses into your cart.
-3. System Inspector: Click the database database-hub icon in the header 
-   navigation to check the backing SQLAlchemy models and PostgreSQL scripts.
+
+When the server starts, it loads data from:
+  data/store.json   (if it exists from a previous session)
+
+If store.json does not exist, seed data is loaded automatically with
+10 products, 8 services, 10 arts items, 4 orders, and 4 customers.
+
+Every admin action (add/edit/delete product, update order status, etc.)
+is immediately:
+  1. Written to data/store.json (persists across server restarts)
+  2. Broadcast via Socket.io to ALL connected browser tabs
+
+This means:
+  - Admin panel open in Tab A
+  - User site open in Tab B
+  - Admin adds a new product in Tab A
+  - Product appears on the user site in Tab B instantly — no refresh needed
+
+ORDER FLOW (User --> Admin real-time):
+  1. User fills cart and submits checkout on the user site
+  2. Order is POST'd to /api/orders/checkout on the server
+  3. Server creates an ORD-xxx order + CUS-xxx customer automatically
+  4. Server broadcasts to all sockets
+  5. Admin panel shows a live notification toast: "New order ORD-xxx"
+  6. New order appears in admin Orders tab immediately
+  7. WhatsApp deep link also opens for the business number
+
+------------------------------------------------------------------------
+REST API ENDPOINTS (for reference)
+------------------------------------------------------------------------
+
+GET    /api/data                  Full store snapshot (products, services, arts, orders, customers)
+GET    /api/health                Server health check
+
+GET    /api/products              List all products
+POST   /api/products              Create product
+PUT    /api/products/:id          Update product
+DELETE /api/products/:id          Delete product
+
+GET    /api/services              List all services
+POST   /api/services              Create service
+PUT    /api/services/:id          Update service
+DELETE /api/services/:id          Delete service
+
+GET    /api/arts                  List all arts & stationery
+POST   /api/arts                  Create art item
+PUT    /api/arts/:id              Update art item
+DELETE /api/arts/:id              Delete art item
+
+GET    /api/orders                List all orders
+POST   /api/orders                Create order (admin)
+PUT    /api/orders/:id/status     Update order status
+DELETE /api/orders/:id            Delete order
+POST   /api/orders/checkout       User-facing order submission (creates order + customer)
+
+GET    /api/customers             List all customers
+POST   /api/customers             Create customer
+PUT    /api/customers/:id         Update customer
+DELETE /api/customers/:id         Delete customer
+
+POST   /api/admin/auth            Admin login validation
+POST   /api/treatment-planner     AI cinematic treatment generator
+
+------------------------------------------------------------------------
+ADMIN PANEL FEATURES
+------------------------------------------------------------------------
+
+Dashboard     Live revenue, orders, product counts, charts, low-stock alerts
+Products      Full CRUD — auto-generates PRD-001, PRD-002... IDs
+Services      Full CRUD — auto-generates SRV-001, SRV-002... IDs
+Arts          Full CRUD — auto-generates ART-001, ART-002... IDs
+Orders        View, update status, delete, WhatsApp message customer
+Customers     View purchase history, WhatsApp contact, add manually
+WhatsApp      Compose and send formatted order messages
+Analytics     Revenue charts, order volume, customer growth, category breakdown
+Inventory     Stock levels, low-stock alerts, quick quantity edit
+Settings      Profile, password, WhatsApp number, theme, notification prefs
+
+------------------------------------------------------------------------
+USER-FACING FEATURES
+------------------------------------------------------------------------
+
+Hero Slider     Auto-sliding cinematic hero with 5 slides (swipe on mobile)
+Services        Photography, videography, branding, events, social media, etc.
+Products        Live catalog from admin panel — updates in real-time
+Arts & Stationery  Notebooks, pens, watercolors, craft materials
+Portfolio       Brand exhibits and case studies
+Testimonials    Client reviews
+Contact Form    Project enquiry form
+AI Planner      Gemini-powered cinematic treatment generator
+Cart / Checkout Order submission with WhatsApp integration + server storage
+
+------------------------------------------------------------------------
+PRODUCTION BUILD
+------------------------------------------------------------------------
+
+To build for production deployment:
+
+1. Build the React frontend:
+      npm run build
+
+2. Start in production mode:
+      NODE_ENV=production node dist/server.cjs
+
+3. Access at:
+      http://localhost:3000
+
+------------------------------------------------------------------------
+PROJECT FILE STRUCTURE (KEY FILES)
+------------------------------------------------------------------------
+
+server.ts                      Express + Socket.io backend server
+data/store.json                Persistent data store (auto-created)
+src/
+  main.tsx                     Entry point — routes /admin vs user panel
+  App.tsx                      User-facing app with live store hook
+  hooks/useStore.ts            Real-time data hook for user panel
+  lib/
+    api.ts                     Typed REST API client
+    socket.ts                  Socket.io client singleton
+  admin/
+    AdminApp.tsx               Admin panel root
+    context/AdminContext.tsx   Admin state — API-backed, socket-aware
+    pages/
+      Dashboard.tsx            Analytics overview
+      Products.tsx             Product management
+      Services.tsx             Service management
+      Arts.tsx                 Arts & stationery management
+      Orders.tsx               Order management
+      Customers.tsx            Customer management
+      WhatsApp.tsx             WhatsApp order composer
+      Analytics.tsx            Recharts analytics dashboard
+      Inventory.tsx            Stock management
+      Settings.tsx             Admin configuration
+    components/
+      Sidebar.tsx              Navigation sidebar (collapsible)
+      TopBar.tsx               Header with notifications
+      Modal.tsx                Reusable modal system
+      ImageUpload.tsx          URL + file upload with preview
+      ToastContainer.tsx       Slide-in notification toasts
+
+------------------------------------------------------------------------
+TECH STACK SUMMARY
+------------------------------------------------------------------------
+
+Frontend    React 19, TypeScript, Tailwind CSS v4, Framer Motion, Recharts
+Backend     Node.js, Express, Socket.io, Google Gemini AI
+Storage     In-memory + JSON file (data/store.json)
+Real-time   Socket.io WebSocket (same server, no proxy needed)
+Auth        Hardcoded admin credentials + localStorage session token
+Routing     URL-based (window.location.pathname for /admin split)
+
+========================================================================
+                       SATHISH MEDIA PRODUCTION HOUSE
+                          admin@sathishmedia.com
+                           +91 87620 97098
 ========================================================================

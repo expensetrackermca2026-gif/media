@@ -161,22 +161,22 @@ export default function Hero({ onPlayShowreel, onExploreGear }: HeroProps) {
   // Ken Burns scale and zoom animations configuration
   const bgVariants = {
     initial: { opacity: 0, scale: 1.0 },
-    animate: { 
-      opacity: 0.70, 
-      scale: 1.12, 
-      transition: { 
-        duration: 5.0, // Matches 5.0s slide duration perfectly
-        ease: 'linear',
-        opacity: { duration: 1.2, ease: 'easeOut' }
-      } 
+    animate: {
+      opacity: 0.70,
+      scale: 1.12,
+      transition: {
+        duration: 5.0,
+        ease: 'linear' as const,
+        opacity: { duration: 1.2, ease: 'easeOut' as const }
+      }
     },
-    exit: { opacity: 0, transition: { duration: 0.8, ease: 'easeIn' } }
+    exit: { opacity: 0, transition: { duration: 0.8, ease: 'easeIn' as const } }
   };
 
   const textVariants = {
     initial: { opacity: 0, y: 35, filter: 'blur(8px)' },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: 'easeOut', delay: 0.05 } },
-    exit: { opacity: 0, y: -25, filter: 'blur(12px)', transition: { duration: 0.5, ease: 'easeIn' } }
+    animate: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: 'easeOut' as const, delay: 0.05 } },
+    exit: { opacity: 0, y: -25, filter: 'blur(12px)', transition: { duration: 0.5, ease: 'easeIn' as const } }
   };
 
   // Generating coordinates for soft moving glow accents / particles

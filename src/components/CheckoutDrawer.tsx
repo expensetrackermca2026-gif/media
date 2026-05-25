@@ -2,6 +2,16 @@ import { useState, FormEvent } from 'react';
 import { ShoppingBag, X, Trash2, Calendar, CreditCard, Mail, CheckCircle2 } from 'lucide-react';
 import { CartItem, Product } from '../types';
 import { formatINR } from '../data';
+import { api } from '../lib/api';
+
+interface OrderDetails {
+  orderId: string | number;
+  name: string;
+  email: string;
+  itemsCount: number;
+  total: number;
+  whatsappUrl: string;
+}
 
 interface CheckoutDrawerProps {
   isOpen: boolean;
@@ -26,7 +36,7 @@ export default function CheckoutDrawer({
   const [checkoutName, setCheckoutName] = useState('');
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
-  const [orderDetails, setOrderDetails] = useState<any | null>(null);
+  const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
 
   if (!isOpen) return null;
 
@@ -43,68 +53,74 @@ export default function CheckoutDrawer({
 
   const orderTotal = subtotal + rentalInsurance;
 
-  const handleCheckoutSubmit = (e: FormEvent) => {
+  const handleCheckoutSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!checkoutEmail || !checkoutName) {
-      return;
-    }
+    if (!checkoutEmail || !checkoutName) return;
 
     setCheckingOut(true);
 
-    const generatedOrderId = Math.floor(100000 + Math.random() * 900000);
+    // Build order items for server
+    const orderItems = cartItems.map((item) => {
+      const isRental = item.product.category === 'rental';
+      const days = item.rentalDays || 1;
+      const finalPrice = item.product.price * (isRental ? days : 1);
+      return {
+        itemId: item.product.uniqueId || item.product.id,
+        itemName: item.product.name,
+        quantity: item.quantity,
+        price: finalPrice,
+      };
+    });
 
-    // Build itemized list with unique IDs
+    // Build WhatsApp message
     const itemStrings = cartItems.map((item, idx) => {
       const isRental = item.product.category === 'rental';
       const days = item.rentalDays || 1;
       const durationStr = isRental ? ` (${days} Days)` : '';
       const finalPrice = item.product.price * item.quantity * (isRental ? days : 1);
       const itemId = item.product.uniqueId || item.product.id;
-      
       return `${idx + 1}. [${itemId}] ${item.product.name} x${item.quantity}${durationStr} - ₹${finalPrice.toLocaleString('en-IN')}`;
     }).join('\n');
 
-    const textMsg = `*SATISH MEDIA - NEW SLATE ORDER CONFIRMATION*
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-👤 *CLIENT REPRESENTATIVE*
-• Name: ${checkoutName}
-• Email: ${checkoutEmail}
-• Order Reference: #SM-${generatedOrderId}
+    let serverOrderId: string | number = Math.floor(100000 + Math.random() * 900000);
 
-📦 *ORDERED COMPOSITIONS*
-${itemStrings}
+    try {
+      // Submit order to server — admin sees it in real-time via Socket.io
+      const result = await api.checkout({
+        customerName: checkoutName,
+        customerPhone: '',
+        customerEmail: checkoutEmail,
+        items: orderItems,
+        totalPrice: orderTotal,
+      });
+      serverOrderId = result.orderId;
+    } catch (err) {
+      console.warn('Server order submission failed, continuing with WhatsApp only:', err);
+    }
 
-💰 *PRICE ESTIMATION DETAIL*
-• Subtotal: ₹${subtotal.toLocaleString('en-IN')}
-${rentalInsurance > 0 ? `• Extra Gear Insurance: ₹${rentalInsurance.toLocaleString('en-IN')}\n` : ''}• *TOTAL DUE:* ₹${orderTotal.toLocaleString('en-IN')}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-🌐 Order logged via Satish Media Elite Platform.
-📞 Please secure configurations under +918762097098.`;
+    const textMsg = `*SATHISH MEDIA - NEW ORDER CONFIRMATION*\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n👤 *CLIENT*\n• Name: ${checkoutName}\n• Email: ${checkoutEmail}\n• Order ID: ${serverOrderId}\n\n📦 *ORDERED ITEMS*\n${itemStrings}\n\n💰 *PRICE BREAKDOWN*\n• Subtotal: ₹${subtotal.toLocaleString('en-IN')}\n${rentalInsurance > 0 ? `• Gear Insurance: ₹${rentalInsurance.toLocaleString('en-IN')}\n` : ''}• *TOTAL: ₹${orderTotal.toLocaleString('en-IN')}*\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n📞 +918762097098`;
 
     const waUrl = `https://wa.me/918762097098?text=${encodeURIComponent(textMsg)}`;
 
     try {
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
-      console.warn('Popup blocked, using manual click button fallback', err);
+      console.warn('Popup blocked:', err);
     }
 
-    setTimeout(() => {
-      setOrderDetails({
-        orderId: generatedOrderId,
-        name: checkoutName,
-        email: checkoutEmail,
-        itemsCount: cartItems.length,
-        total: orderTotal,
-        whatsappUrl: waUrl
-      });
-      setCheckingOut(false);
-      setShowCheckoutModal(false);
-      onClearCart();
-      setCheckoutEmail('');
-      setCheckoutName('');
-    }, 1200);
+    setOrderDetails({
+      orderId: serverOrderId,
+      name: checkoutName,
+      email: checkoutEmail,
+      itemsCount: cartItems.length,
+      total: orderTotal,
+      whatsappUrl: waUrl,
+    });
+    setCheckingOut(false);
+    setShowCheckoutModal(false);
+    onClearCart();
+    setCheckoutEmail('');
+    setCheckoutName('');
   };
 
   return (
